@@ -1,73 +1,71 @@
-# Openweathermap-fetcher
-A fetcher for openweathermap api.Currently in initial stage.
+# openweathermap-fetcher
 
-## Prerequisite
+[![npm version](https://img.shields.io/npm/v/openweathermap-fetcher.svg)](https://www.npmjs.com/package/openweathermap-fetcher)
+[![npm downloads](https://img.shields.io/npm/dm/openweathermap-fetcher.svg)](https://www.npmjs.com/package/openweathermap-fetcher)
+[![CI](https://github.com/SubramanyaKS/openweathermap-fetcher/actions/workflows/ci.yml/badge.svg)](https://github.com/SubramanyaKS/openweathermap-fetcher/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-To use this package API key of openweathermap is needed. To get this you need to 
-1. Go to [openweathermap](https://openweathermap.org/) website.
-2. Create an free account.
-3. Login wto your account and get the API Key.
+A **zero-dependency**, fully typed OpenWeatherMap API client built on the native Fetch API for Node.js (18+), Edge runtimes, and browsers.
 
-currently tested on free account openweather API.
+## Features
+
+- ⚡ **Zero Dependencies:** Uses native `fetch` (no `axios` bloat).
+- 🔒 **Full TypeScript Types:** Typed `WeatherResponse`, `ForecastResponse`, `Units`, and `OpenWeatherError`.
+- 🌡️ **Units & Localization:** Configure `units` (`"metric"`, `"imperial"`, `"standard"`) and `lang` globally or per call.
+- 🧠 **Optional TTL Caching:** Built-in in-memory `cacheTtlMs` to protect your free-tier OpenWeatherMap quota.
+- ⏱️ **Timeouts & AbortSignal:** Configurable `timeoutMs` and standard `AbortSignal` cancellation.
 
 ## Installation
 
-you can install this package using below npm command
-
-```sh
+```bash
 npm install openweathermap-fetcher
 ```
-or
 
-```sh
-yarn add openweathermap-fetcher
-```
+## Quick Start
 
-## Usage
+```ts
+import { OpenWeatherMap, OpenWeatherError } from "openweathermap-fetcher";
 
-```js
+const weather = new OpenWeatherMap({
+  apiKey: process.env.OPENWEATHER_API_KEY!,
+  units: "metric",       // °C ("standard" | "metric" | "imperial")
+  lang: "en",
+  cacheTtlMs: 5 * 60_000, // optional 5-minute cache
+  timeoutMs: 10_000,
+});
 
-import { OpenWeatherMap } from 'openweathermap-fetcher';
+try {
+  const current = await weather.fetchWeatherDataByCityName("Bengaluru");
+  console.log(`${current.name}: ${current.main.temp}°C`);
 
-const apiKey='your_api_key';
-
-const openweathermap = new OpenWeatherMap({apiKey});
-
-async function run() {
-    try {
-      const data = await openweathermap.fetchWeatherDataByCityName("Delhi");
-      console.log("API Result:", data);
-    } catch (error) {
-      console.error("API Error:", error.message);
-    }
+  const iconUrl = OpenWeatherMap.getIconUrl(current.weather[0].icon);
+  console.log("Icon:", iconUrl);
+} catch (error) {
+  if (error instanceof OpenWeatherError) {
+    console.error(`OpenWeather error (${error.statusCode}):`, error.message);
   }
-  
-  run();
-
+}
 ```
 
-## Method
+## Methods
 
-1. ``` fetchWeatherDataByCityName(cityName:string)```
-The method will fetch the weather data by taking cityname as an argument and returns weather data.
-
-2. ``` fetchWeatherDataByCoordinates(latitude:string,longitude:string)```
-This method will fetch the weather data by taking longitude and latitude as an argument and returns weather data.
-
-3. ``` fetchForecastDataByCityName(cityName:string)```
-The method will fetch the forecast data by taking cityname as an argument and returns weather data.
-
-4. ``` fetchForecastDataByCoordinates(latitude:string,longitude:string)```
-This method will fetch the forecast data by taking longitude and latitude as an argument and returns weather data.
+| Method | Description |
+| :--- | :--- |
+| `fetchWeatherDataByCityName(city, options?)` | Current weather by city name |
+| `fetchWeatherDataByCoordinates(lat, lon, options?)` | Current weather by coordinates (`number \| string`) |
+| `fetchForecastDataByCityName(city, options?)` | 5-day / 3-hour forecast by city name |
+| `fetchForecastDataByCoordinates(lat, lon, options?)` | 5-day / 3-hour forecast by coordinates (`number \| string`) |
+| `clearCache()` | Clears all cached responses |
+| `OpenWeatherMap.getIconUrl(iconCode, size?)` | Returns the weather icon PNG URL (`"1x" \| "2x" \| "4x"`) |
 
 ## Contribution
 
-We welcome contributions! If you'd like to contribute to openweathermap-wrapper, please follow our [Contribution Guidelines](https://github.com/SubramanyaKS/openweathermap-fetcher/blob/main/CONTRIBUTING.md).
+Contributions are welcome! Please follow our [Contribution Guidelines](https://github.com/SubramanyaKS/openweathermap-fetcher/blob/main/CONTRIBUTING.md).
 
 ## Author
+
 [Subramanya KS](https://github.com/SubramanyaKS)
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
-
+MIT — see [LICENSE](./LICENSE) for details.
